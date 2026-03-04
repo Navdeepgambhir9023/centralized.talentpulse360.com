@@ -37,6 +37,7 @@ class HealthResponse(BaseModel):
 
     status: str
     service: str
-    version: str
-    checks: dict[str, str]
-    uptime_seconds: float
+    version: str = "1.0.0"
+    checks: dict[str, str] = Field(default_factory=dict)
+    uptime_seconds: float = 0.0
+    is_database_connected: bool = False

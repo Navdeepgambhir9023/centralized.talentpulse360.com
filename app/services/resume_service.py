@@ -72,9 +72,37 @@ class ResumeService:
         Raises:
             NotFoundError: If candidate not found.
         """
-        candidate = await self._resolve_candidate(
-            resume_data.get("candidate_id"),
-        )
+        # Resolve public IDs to internal BIGINT ids
+        candidate_public_id = resume_data.pop("candidate_public_id", None)
+        if candidate_public_id:
+            candidate = await self._candidate_repo.find_by_public_id(
+                candidate_public_id,
+            )
+            if not candidate:
+                raise NotFoundError("Candidate", candidate_public_id)
+            resume_data["candidate_id"] = candidate["id"]
+        else:
+            candidate = await self._resolve_candidate(
+                resume_data.get("candidate_id"),
+            )
+
+        # Rename source → resume_source (DB column name)
+        if "source" in resume_data:
+            resume_data["resume_source"] = resume_data.pop("source")
+
+        # Resolve optional job and org public IDs
+        job_public_id = resume_data.pop("job_public_id", None)
+        if job_public_id:
+            resume_data["job_id"] = await self._resolve_public_id(
+                "jobs", job_public_id,
+            )
+
+        org_public_id = resume_data.pop("org_public_id", None)
+        if org_public_id:
+            resume_data["organization_id"] = await self._resolve_public_id(
+                "organizations", org_public_id,
+            )
+
         pool = self._resume_repo._pool
         async with transaction(pool) as conn:
             resume = await self._resume_repo.create(resume_data, conn=conn)
@@ -187,6 +215,20 @@ class ResumeService:
         if not candidate:
             raise NotFoundError("Candidate", str(candidate_id))
         return candidate
+
+    async def _resolve_public_id(
+        self, table: str, public_id: str,
+    ) -> int:
+        """Resolve a public_id to an internal BIGINT id via direct query."""
+        pool = self._resume_repo._pool
+        async with pool.acquire() as conn:
+            row = await conn.fetchrow(
+                f"SELECT id FROM {table} WHERE public_id = $1", public_id,
+            )
+        if not row:
+            entity = table.rstrip("s").capitalize()
+            raise NotFoundError(entity, public_id)
+        return row["id"]
 
 
 def _validate_status_transition(

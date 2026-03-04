@@ -38,7 +38,12 @@ async def create_resume(
         DataResponse wrapping the created resume.
     """
     resume = await service.create_resume(body.model_dump())
-    return DataResponse(data=ResumeResponse(**resume).model_dump())
+    # Map internal IDs back to public IDs for the response
+    response_data = dict(resume)
+    response_data["candidate_public_id"] = body.candidate_public_id
+    response_data["job_public_id"] = body.job_public_id
+    response_data["org_public_id"] = body.org_public_id
+    return DataResponse(data=ResumeResponse(**response_data).model_dump())
 
 
 @router.get(

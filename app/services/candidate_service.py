@@ -63,6 +63,9 @@ class CandidateService:
         Raises:
             CandidateDuplicateError: If email already exists.
         """
+        # org_id is not a column on candidates — it's for the junction table
+        org_id = candidate_data.pop("org_id", None)
+
         existing = await self._candidate_repo.find_by_email(
             candidate_data["email"],
         )

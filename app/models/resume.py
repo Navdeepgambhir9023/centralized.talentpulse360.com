@@ -24,8 +24,11 @@ class ResumeResponse(BaseModel):
     """Resume data returned in API responses."""
 
     public_id: str
-    candidate_public_id: str
+    candidate_id: Optional[int] = None
+    candidate_public_id: Optional[str] = None
+    job_id: Optional[int] = None
     job_public_id: Optional[str] = None
+    organization_id: Optional[int] = None
     org_public_id: Optional[str] = None
     original_file_name: Optional[str] = None
     file_type: Optional[str] = None
