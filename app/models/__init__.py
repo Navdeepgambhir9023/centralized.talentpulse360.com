@@ -1,0 +1,1 @@
+"""Identity service Pydantic models."""
