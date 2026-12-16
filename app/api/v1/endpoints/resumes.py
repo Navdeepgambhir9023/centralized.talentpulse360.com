@@ -1,68 +1,62 @@
-"""Resumes endpoint.
-
-Handles HTTP concerns for resume CRUD and status operations.
-Route prefix: /v1/resumes
-"""
-
-from fastapi import APIRouter, Depends, status
-from tp360_shared.models.responses import DataResponse
-
-from app.api.deps import get_resume_service
-from app.models.resume import (
-    ResumeResponse,
-    ResumeUploadMeta,
-    UpdateResumeStatusRequest,
-)
-from app.services.resume_service import ResumeService
-
-router = APIRouter(prefix="/resumes", tags=["resumes"])
-
-
-@router.post(
-    "",
-    response_model=DataResponse,
-    status_code=status.HTTP_201_CREATED,
-    summary="Create a resume record",
-)
-async def create_resume(
-    body: ResumeUploadMeta,
-    service: ResumeService = Depends(get_resume_service),
-) -> DataResponse:
-    """Create a new resume record with initial version.
-
-    Args:
-        body: Resume upload metadata.
-        service: Injected ResumeService.
-
-    Returns:
-        DataResponse wrapping the created resume.
-    """
-    resume = await service.create_resume(body.model_dump())
-    # Map internal IDs back to public IDs for the response
-    response_data = dict(resume)
-    response_data["candidate_public_id"] = body.candidate_public_id
-    response_data["job_public_id"] = body.job_public_id
-    response_data["org_public_id"] = body.org_public_id
-    return DataResponse(data=ResumeResponse(**response_data).model_dump())
-
-
-@router.get(
-    "/{public_id}",
-    response_model=DataResponse,
-    summary="Get resume by public_id",
-)
-async def get_resume(
-    public_id: str,
-    service: ResumeService = Depends(get_resume_service),
-) -> DataResponse:
-    """Get a single resume record.
-
-    Args:
-        public_id: Resume ULID public identifier.
-        service: Injected ResumeService.
-
-    Returns:
-        DataResponse wrapping the resume.
-    """
-    resume = await service.get_resume(public_id)
-    return DataResponse(data=ResumeResponse(**resume).model_dump())
+CR && ch !== LT) {
+        if (++offset >= data.length) {
+          break;
+        }
+        token += String.fromCharCode(ch);
+        ch = data[offset];
+      }
+      return token;
+    }
+    function skipUntil(data, offset, what) {
+      const length = what.length,
+        dataLength = data.length;
+      let skipped = 0;
+      while (offset < dataLength) {
+        let i = 0;
+        while (i < length && data[offset + i] === what[i]) {
+          ++i;
+        }
+        if (i >= length) {
+          break;
+        }
+        offset++;
+        skipped++;
+      }
+      return skipped;
+    }
+    const gEndobjRegExp = /\b(endobj|\d+\s+\d+\s+obj|xref|trailer\s*<<)\b/g;
+    const gStartxrefRegExp = /\b(startxref|\d+\s+\d+\s+obj)\b/g;
+    const objRegExp = /^(\d+)\s+(\d+)\s+obj\b/;
+    const trailerBytes = new Uint8Array([116, 114, 97, 105, 108, 101, 114]);
+    const startxrefBytes = new Uint8Array([115, 116, 97, 114, 116, 120, 114, 101, 102]);
+    const xrefBytes = new Uint8Array([47, 88, 82, 101, 102]);
+    this.entries.length = 0;
+    this._cacheMap.clear();
+    const stream = this.stream;
+    stream.pos = 0;
+    const buffer = stream.getBytes(),
+      bufferStr = bytesToString(buffer),
+      length = buffer.length;
+    let position = stream.start;
+    const trailers = [],
+      xrefStms = [];
+    while (position < length) {
+      let ch = buffer[position];
+      if (ch === TAB || ch === LF || ch === CR || ch === SPACE) {
+        ++position;
+        continue;
+      }
+      if (ch === PERCENT) {
+        do {
+          ++position;
+          if (position >= length) {
+            break;
+          }
+          ch = buffer[position];
+        } while (ch !== LF && ch !== CR);
+        continue;
+      }
+      const token = readToken(buffer, position);
+      let m;
+      if (token.startsWith("xref") && (token.length === 4 || /\s/.test(token[4]))) {
+        position += skipUntil(buffer, position, trailerB

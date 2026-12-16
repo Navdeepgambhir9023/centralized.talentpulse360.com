@@ -36,5 +36,10 @@ async def list_versions(
         ListResponse wrapping version records.
     """
     versions = await service.list_versions(resume_id)
-    items = [ResumeVersionResponse(**v).model_dump() for v in versions]
+    items = [
+        ResumeVersionResponse(
+            **{**v, "resume_public_id": resume_id},
+        ).model_dump()
+        for v in versions
+    ]
     return ListResponse(data=items, meta={"total": len(items)})

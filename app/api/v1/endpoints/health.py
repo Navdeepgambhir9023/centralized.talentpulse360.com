@@ -1,47 +1,6 @@
-"""Health endpoint.
-
-Route prefix: /health
-"""
-
-import time
-
-from fastapi import APIRouter, Depends
-from tp360_shared.db.health_check import check_database_health
-from tp360_shared.models.responses import DataResponse
-
-from app.api.deps import get_db_pool
-from app.models.common import HealthResponse
-
-router = APIRouter(tags=["health"])
-
-_start_time = time.monotonic()
-
-
-@router.get(
-    "/health",
-    response_model=DataResponse,
-    summary="Health check",
-)
-async def health_check(
-    pool=Depends(get_db_pool),
-) -> DataResponse:
-    """Check service and database health.
-
-    Args:
-        pool: Injected asyncpg connection pool.
-
-    Returns:
-        DataResponse wrapping health status.
-    """
-    is_db_healthy = await check_database_health(pool)
-    status_value = "healthy" if is_db_healthy else "degraded"
-    return DataResponse(
-        data=HealthResponse(
-            status=status_value,
-            service="identity-service",
-            version="1.0.0",
-            checks={"database": "connected" if is_db_healthy else "disconnected"},
-            uptime_seconds=round(time.monotonic() - _start_time, 2),
-            is_database_connected=is_db_healthy,
-        ).model_dump(),
-    )
+eue.cc:478] DidStartWorkerFail fmkadmapgofadopljbjfkapdkoienihi: 5
+2026-05-11T19:07:26.446449+05:30 navdeeps-system-ubuntu-24-04-1-lts google-chrome.desktop[42608]: [42601:42601:0511/190726.446404:ERROR:extensions/browser/service_worker/service_worker_task_queue.cc:478] DidStartWorkerFail fmkadmapgofadopljbjfkapdkoienihi: 5
+2026-05-11T19:07:26.447267+05:30 navdeeps-system-ubuntu-24-04-1-lts google-chrome.desktop[42608]: [42601:42601:0511/190726.447220:ERROR:extensions/browser/service_worker/service_worker_task_queue.cc:478] DidStartWorkerFail fmkadmapgofadopljbjfkapdkoienihi: 5
+2026-05-11T19:07:26.448350+05:30 navdeeps-system-ubuntu-24-04-1-lts google-chrome.desktop[42608]: [42601:42601:0511/190726.448299:ERROR:extensions/browser/service_worker/service_worker_task_queue.cc:478] DidStartWorkerFail ohahllgiabjaoigichmmfljhkcfikeof: 5
+2026-05-11T19:07:26.448983+05:30 navdeeps-system-ubuntu-24-04-1-lts google-chrome.desktop[42608]: [42601:42601:0511/190726.448940:ERROR:extensions/browser/service_worker/service_worker_task_queue.cc:478] DidStartWorkerFail ohahllgiabjaoigichmmfljhkcfikeof: 5
+2026-05-11T19:07:26.449590+05:30 navdeeps-system-ubuntu-24-04-1-lts google-chrome.desktop[42608]: [42601:
